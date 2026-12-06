@@ -1,0 +1,8 @@
+{
+  "name": "Hostel SmartMatch",
+  "description": "AI-powered university hostel room allocation, roommate compatibility, and campus portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

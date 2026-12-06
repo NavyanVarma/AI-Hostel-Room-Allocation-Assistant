@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Hostel SmartMatch</string>
+    <string name="warden_app_name">Hostel Warden</string>
+    <string name="warden_tab_pending">Pending</string>
+    <string name="warden_tab_approved">Approved</string>
+    <string name="warden_tab_rejected">Rejected</string>
+    <string name="student_login">Student Login</string>
+    <string name="warden_login">Warden Login</string>
+</resources>

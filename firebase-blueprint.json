@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private student profile containing contact PII, registration ID, and lifestyle preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the student." },
+        "fullName": { "type": "string", "description": "Student full name." },
+        "email": { "type": "string", "description": "Student email address." },
+        "phone": { "type": "string", "description": "Student contact phone." },
+        "registrationId": { "type": "string", "description": "University registration ID." },
+        "gender": { "type": "string", "enum": ["Boys", "Girls"] },
+        "program": { "type": "string", "description": "Academic program and year." },
+        "department": { "type": "string", "description": "Academic department or school (e.g., Computer Science)." },
+        "year": { "type": "string", "description": "Current academic year (e.g., 1st Year, 2nd Year)." },
+        "bio": { "type": "string", "description": "Short student bio." },
+        "studyEnvironment": { "type": "string", "enum": ["Silent", "Moderate", "Group"] },
+        "sleepSchedule": { "type": "string", "enum": ["Early Bird", "Balanced", "Night Owl"] },
+        "cleanlinessLevel": { "type": "string", "enum": ["High", "Moderate", "Relaxed"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fullName", "email", "gender", "createdAt", "updatedAt"]
+    },
+    "RoommateProfile": {
+      "title": "RoommateProfile",
+      "description": "Public non-PII lifestyle profile for roommate compatibility matching.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Boys", "Girls"] },
+        "program": { "type": "string" },
+        "acPreference": { "type": "string", "enum": ["AC", "Non-AC"] },
+        "seaterPreference": { "type": "integer" },
+        "studyEnvironment": { "type": "string", "enum": ["Silent", "Moderate", "Group"] },
+        "sleepSchedule": { "type": "string", "enum": ["Early Bird", "Balanced", "Night Owl"] },
+        "cleanlinessLevel": { "type": "string", "enum": ["High", "Moderate", "Relaxed"] },
+        "bio": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "gender", "acPreference", "seaterPreference", "studyEnvironment", "sleepSchedule", "cleanlinessLevel", "active", "createdAt", "updatedAt"]
+    },
+    "Hostel": {
+      "title": "Hostel",
+      "description": "University hostel building metadata and capacity summary.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Boys", "Girls"] },
+        "wardenName": { "type": "string" },
+        "wardenPhone": { "type": "string" },
+        "location": { "type": "string" },
+        "totalRooms": { "type": "integer" },
+        "availableRooms": { "type": "integer" },
+        "totalBeds": { "type": "integer" },
+        "availableBeds": { "type": "integer" },
+        "facilities": { "type": "array" },
+        "rules": { "type": "array" },
+        "roomCategories": { "type": "array" },
+        "imageKey": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "category", "wardenName", "wardenPhone", "location", "totalRooms", "availableRooms", "totalBeds", "availableBeds", "updatedAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Individual hostel room with AC/Non-AC, seater capacity, floor, and live bed availability.",
+      "type": "object",
+      "properties": {
+        "hostelId": { "type": "string" },
+        "hostelCode": { "type": "string" },
+        "hostelName": { "type": "string" },
+        "category": { "type": "string", "enum": ["Boys", "Girls"] },
+        "roomNumber": { "type": "string" },
+        "floor": { "type": "integer" },
+        "acType": { "type": "string", "enum": ["AC", "Non-AC"] },
+        "seater": { "type": "integer" },
+        "totalBeds": { "type": "integer" },
+        "occupiedBeds": { "type": "integer" },
+        "availableBeds": { "type": "integer" },
+        "facilities": { "type": "array" },
+        "quietZone": { "type": "boolean" },
+        "monthlyFee": { "type": "integer" },
+        "status": { "type": "string", "enum": ["available", "full", "maintenance"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostelId", "hostelCode", "hostelName", "category", "roomNumber", "floor", "acType", "seater", "totalBeds", "occupiedBeds", "availableBeds", "quietZone", "monthlyFee", "status", "updatedAt"]
+    },
+    "AllocationApplication": {
+      "title": "AllocationApplication",
+      "description": "Student hostel allocation request with SmartMatch AI recommendation and admin approval state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "registrationId": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Boys", "Girls"] },
+        "acPreference": { "type": "string", "enum": ["AC", "Non-AC"] },
+        "seaterPreference": { "type": "integer" },
+        "preferredFloor": { "type": "integer" },
+        "studyEnvironment": { "type": "string" },
+        "sleepSchedule": { "type": "string" },
+        "cleanlinessLevel": { "type": "string" },
+        "roommatePreference": { "type": "string" },
+        "specialRequirements": { "type": "string" },
+        "recommendedRoomId": { "type": "string" },
+        "recommendedHostelCode": { "type": "string" },
+        "recommendedRoomNumber": { "type": "string" },
+        "matchScore": { "type": "integer" },
+        "aiExplanation": { "type": "string" },
+        "matchTier": { "type": "string", "enum": ["exact", "alternative", "waitlist"] },
+        "alternativeNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected", "change_requested", "waitlisted"] },
+        "assignedRoomId": { "type": "string" },
+        "assignedHostelCode": { "type": "string" },
+        "assignedRoomNumber": { "type": "string" },
+        "assignedBedNumber": { "type": "string" },
+        "adminNotes": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "studentEmail", "gender", "acPreference", "seaterPreference", "preferredFloor", "matchScore", "matchTier", "status", "assignedRoomId", "createdAt", "updatedAt"]
+    },
+    "StudentNotification": {
+      "title": "StudentNotification",
+      "description": "Student notification for allocation updates, approvals, and room change responses.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "read", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrator action log for room allocation approvals and modifications.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "adminEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "applicationId", "targetUserId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student profile documents."
+    },
+    "/roommateProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/RoommateProfile" },
+      "description": "Non-PII roommate discovery profiles."
+    },
+    "/hostels/{hostelId}": {
+      "schema": { "$ref": "#/entities/Hostel" },
+      "description": "Hostel buildings directory."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Hostel rooms and bed capacity."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/AllocationApplication" },
+      "description": "Room preference submissions, SmartMatch recommendations, and admin approvals."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/StudentNotification" },
+      "description": "User-scoped notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin-only allocation audit trail."
+    }
+  }
+}

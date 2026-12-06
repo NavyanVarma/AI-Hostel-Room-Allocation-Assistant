@@ -1,0 +1,282 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'dunnanikhitha15@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidStudentProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.gender in ['Boys', 'Girls'] &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 30)) &&
+             (!('registrationId' in data) || (data.registrationId is string && data.registrationId.size() <= 40)) &&
+             (!('program' in data) || (data.program is string && data.program.size() <= 100)) &&
+             (!('department' in data) || (data.department is string && data.department.size() <= 100)) &&
+             (!('year' in data) || (data.year is string && data.year.size() <= 30)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             (!('studyEnvironment' in data) || data.studyEnvironment in ['Silent', 'Moderate', 'Group']) &&
+             (!('sleepSchedule' in data) || data.sleepSchedule in ['Early Bird', 'Balanced', 'Night Owl']) &&
+             (!('cleanlinessLevel' in data) || data.cleanlinessLevel in ['High', 'Moderate', 'Relaxed']) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoommateProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.gender in ['Boys', 'Girls'] &&
+             (!('program' in data) || (data.program is string && data.program.size() <= 100)) &&
+             data.acPreference in ['AC', 'Non-AC'] &&
+             data.seaterPreference is int && data.seaterPreference >= 1 && data.seaterPreference <= 6 &&
+             data.studyEnvironment in ['Silent', 'Moderate', 'Group'] &&
+             data.sleepSchedule in ['Early Bird', 'Balanced', 'Night Owl'] &&
+             data.cleanlinessLevel in ['High', 'Moderate', 'Relaxed'] &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHostel(data) {
+      return data.code is string && data.code.size() >= 2 && data.code.size() <= 20 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+             data.category in ['Boys', 'Girls'] &&
+             data.wardenName is string && data.wardenName.size() >= 2 && data.wardenName.size() <= 100 &&
+             data.wardenPhone is string && data.wardenPhone.size() >= 4 && data.wardenPhone.size() <= 30 &&
+             data.location is string && data.location.size() >= 2 && data.location.size() <= 140 &&
+             data.totalRooms is int && data.totalRooms >= 0 &&
+             data.availableRooms is int && data.availableRooms >= 0 &&
+             data.totalBeds is int && data.totalBeds >= 0 &&
+             data.availableBeds is int && data.availableBeds >= 0 &&
+             (!('facilities' in data) || (data.facilities is list && data.facilities.size() <= 20 && (data.facilities.size() == 0 || data.facilities[0] is string))) &&
+             (!('rules' in data) || (data.rules is list && data.rules.size() <= 20 && (data.rules.size() == 0 || data.rules[0] is string))) &&
+             (!('roomCategories' in data) || (data.roomCategories is list && data.roomCategories.size() <= 10 && (data.roomCategories.size() == 0 || data.roomCategories[0] is string))) &&
+             (!('imageKey' in data) || (data.imageKey is string && data.imageKey.size() <= 40)) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoom(data) {
+      return data.hostelId is string && data.hostelId.size() >= 1 && data.hostelId.size() <= 128 &&
+             data.hostelCode is string && data.hostelCode.size() >= 2 && data.hostelCode.size() <= 20 &&
+             data.hostelName is string && data.hostelName.size() >= 2 && data.hostelName.size() <= 120 &&
+             data.category in ['Boys', 'Girls'] &&
+             data.roomNumber is string && data.roomNumber.size() >= 1 && data.roomNumber.size() <= 20 &&
+             data.floor is int && data.floor >= 0 && data.floor <= 20 &&
+             data.acType in ['AC', 'Non-AC'] &&
+             data.seater is int && data.seater >= 1 && data.seater <= 6 &&
+             data.totalBeds is int && data.totalBeds >= 1 && data.totalBeds <= 6 &&
+             data.occupiedBeds is int && data.occupiedBeds >= 0 && data.occupiedBeds <= data.totalBeds &&
+             data.availableBeds is int && data.availableBeds >= 0 && data.availableBeds <= data.totalBeds &&
+             (!('facilities' in data) || (data.facilities is list && data.facilities.size() <= 20 && (data.facilities.size() == 0 || data.facilities[0] is string))) &&
+             data.quietZone is bool &&
+             data.monthlyFee is int && data.monthlyFee >= 0 &&
+             data.status in ['available', 'full', 'maintenance'] &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidApplication(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.studentEmail is string && data.studentEmail.size() >= 3 && data.studentEmail.size() <= 160 &&
+             (!('registrationId' in data) || (data.registrationId is string && data.registrationId.size() <= 40)) &&
+             data.gender in ['Boys', 'Girls'] &&
+             data.acPreference in ['AC', 'Non-AC'] &&
+             data.seaterPreference is int && data.seaterPreference >= 1 && data.seaterPreference <= 6 &&
+             data.preferredFloor is int && data.preferredFloor >= 0 && data.preferredFloor <= 20 &&
+             (!('studyEnvironment' in data) || (data.studyEnvironment is string && data.studyEnvironment.size() <= 40)) &&
+             (!('sleepSchedule' in data) || (data.sleepSchedule is string && data.sleepSchedule.size() <= 40)) &&
+             (!('cleanlinessLevel' in data) || (data.cleanlinessLevel is string && data.cleanlinessLevel.size() <= 40)) &&
+             (!('roommatePreference' in data) || (data.roommatePreference is string && data.roommatePreference.size() <= 200)) &&
+             (!('specialRequirements' in data) || (data.specialRequirements is string && data.specialRequirements.size() <= 400)) &&
+             (!('recommendedRoomId' in data) || (data.recommendedRoomId is string && data.recommendedRoomId.size() <= 128)) &&
+             (!('recommendedHostelCode' in data) || (data.recommendedHostelCode is string && data.recommendedHostelCode.size() <= 20)) &&
+             (!('recommendedRoomNumber' in data) || (data.recommendedRoomNumber is string && data.recommendedRoomNumber.size() <= 20)) &&
+             data.matchScore is int && data.matchScore >= 0 && data.matchScore <= 100 &&
+             (!('aiExplanation' in data) || (data.aiExplanation is string && data.aiExplanation.size() <= 1000)) &&
+             data.matchTier in ['exact', 'alternative', 'waitlist'] &&
+             (!('alternativeNote' in data) || (data.alternativeNote is string && data.alternativeNote.size() <= 500)) &&
+             data.status in ['pending_review', 'approved', 'rejected', 'change_requested', 'waitlisted'] &&
+             data.assignedRoomId is string && data.assignedRoomId.size() <= 128 &&
+             (!('assignedHostelCode' in data) || (data.assignedHostelCode is string && data.assignedHostelCode.size() <= 20)) &&
+             (!('assignedRoomNumber' in data) || (data.assignedRoomNumber is string && data.assignedRoomNumber.size() <= 20)) &&
+             (!('assignedBedNumber' in data) || (data.assignedBedNumber is string && data.assignedBedNumber.size() <= 20)) &&
+             (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500)) &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 160)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.read is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.adminUid is string && data.adminUid == request.auth.uid &&
+             data.adminEmail is string && data.adminEmail.size() >= 3 && data.adminEmail.size() <= 160 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+             data.applicationId is string && data.applicationId.size() <= 128 &&
+             data.targetUserId is string && data.targetUserId.size() <= 128 &&
+             data.details is string && data.details.size() >= 1 && data.details.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid) || isAdmin();
+      allow list, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'gender', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phone', 'registrationId', 'gender', 'program', 'department', 'year', 'bio', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'createdAt', 'updatedAt']) &&
+                       isValidStudentProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       (isOwner(userId) || isAdmin()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidStudentProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'registrationId', 'gender', 'program', 'department', 'year', 'bio', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+
+        allow create: if isValidId(userId) && isValidId(notificationId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().keys().hasAll(['title', 'message', 'category', 'read', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['title', 'message', 'category', 'read', 'createdAt', 'updatedAt']) &&
+                         isValidNotification(incoming());
+
+        allow update: if isValidId(userId) && isValidId(notificationId) &&
+                         (isOwner(userId) || isAdmin()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidNotification(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(notificationId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /roommateProfiles/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.active == true;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'gender', 'acPreference', 'seaterPreference', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'active', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'gender', 'program', 'acPreference', 'seaterPreference', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'bio', 'active', 'createdAt', 'updatedAt']) &&
+                       isValidRoommateProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       (isOwner(userId) || isAdmin()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidRoommateProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'gender', 'program', 'acPreference', 'seaterPreference', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'bio', 'active', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    match /hostels/{hostelId} {
+      allow get: if isValidId(hostelId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(hostelId) && isAdmin() &&
+                       incoming().keys().hasAll(['code', 'name', 'category', 'wardenName', 'wardenPhone', 'location', 'totalRooms', 'availableRooms', 'totalBeds', 'availableBeds', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['code', 'name', 'category', 'wardenName', 'wardenPhone', 'location', 'totalRooms', 'availableRooms', 'totalBeds', 'availableBeds', 'facilities', 'rules', 'roomCategories', 'imageKey', 'updatedAt']) &&
+                       isValidHostel(incoming());
+      allow update: if isValidId(hostelId) && isAdmin() && isValidHostel(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'wardenName', 'wardenPhone', 'location', 'totalRooms', 'availableRooms', 'totalBeds', 'availableBeds', 'facilities', 'rules', 'roomCategories', 'imageKey', 'updatedAt']);
+      allow delete: if isValidId(hostelId) && isAdmin();
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(roomId) && isAdmin() &&
+                       incoming().keys().hasAll(['hostelId', 'hostelCode', 'hostelName', 'category', 'roomNumber', 'floor', 'acType', 'seater', 'totalBeds', 'occupiedBeds', 'availableBeds', 'quietZone', 'monthlyFee', 'status', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['hostelId', 'hostelCode', 'hostelName', 'category', 'roomNumber', 'floor', 'acType', 'seater', 'totalBeds', 'occupiedBeds', 'availableBeds', 'facilities', 'quietZone', 'monthlyFee', 'status', 'updatedAt']) &&
+                       isValidRoom(incoming());
+      allow update: if isValidId(roomId) && isAdmin() && isValidRoom(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['occupiedBeds', 'availableBeds', 'status', 'facilities', 'quietZone', 'monthlyFee', 'updatedAt']);
+      allow delete: if isValidId(roomId) && isAdmin();
+    }
+
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(applicationId) &&
+                       isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status in ['pending_review', 'waitlisted'] &&
+                       incoming().assignedRoomId == '' &&
+                       incoming().keys().hasAll(['userId', 'studentName', 'studentEmail', 'gender', 'acPreference', 'seaterPreference', 'preferredFloor', 'matchScore', 'matchTier', 'status', 'assignedRoomId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'studentName', 'studentEmail', 'registrationId', 'gender', 'acPreference', 'seaterPreference', 'preferredFloor', 'studyEnvironment', 'sleepSchedule', 'cleanlinessLevel', 'roommatePreference', 'specialRequirements', 'recommendedRoomId', 'recommendedHostelCode', 'recommendedRoomNumber', 'matchScore', 'aiExplanation', 'matchTier', 'alternativeNote', 'status', 'assignedRoomId', 'assignedHostelCode', 'assignedRoomNumber', 'assignedBedNumber', 'adminNotes', 'reviewedBy', 'createdAt', 'updatedAt']) &&
+                       isValidApplication(incoming());
+
+      allow update: if isValidId(applicationId) &&
+                       isSignedIn() &&
+                       isValidApplication(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedRoomId', 'assignedHostelCode', 'assignedRoomNumber', 'assignedBedNumber', 'adminNotes', 'reviewedBy', 'updatedAt'])) ||
+                         (existing().userId == request.auth.uid && existing().status == 'approved' && incoming().status == 'change_requested' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'specialRequirements', 'updatedAt']))
+                       );
+
+      allow delete: if isValidId(applicationId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid && existing().status in ['pending_review', 'waitlisted']));
+    }
+
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId) && isAdmin() &&
+                       incoming().keys().hasAll(['adminUid', 'adminEmail', 'action', 'applicationId', 'targetUserId', 'details', 'createdAt']) &&
+                       incoming().keys().hasOnly(['adminUid', 'adminEmail', 'action', 'applicationId', 'targetUserId', 'details', 'createdAt']) &&
+                       isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}
